@@ -80,6 +80,14 @@ def main():
         help="Max number of cached vision features (default: 20).",
     )
     parser.add_argument(
+        "--enable-prefix-caching",
+        action="store_true",
+        default=False,
+        help="Enable the Automatic Prefix Cache (cross-request KV reuse for "
+        "multi-turn / agentic prompts; suffix-only prefill from turn 2). "
+        "Equivalent to setting APC_ENABLED=1.",
+    )
+    parser.add_argument(
         "--prefill-step-size",
         type=int,
         default=DEFAULT_PREFILL_STEP_SIZE,
@@ -229,6 +237,8 @@ def main():
     if args.stt_model:
         os.environ["MLX_VLM_PRELOAD_STT_MODEL"] = args.stt_model
     os.environ["MLX_VLM_VISION_CACHE_SIZE"] = str(args.vision_cache_size)
+    if args.enable_prefix_caching:
+        os.environ["APC_ENABLED"] = "1"
     if args.draft_model:
         os.environ["MLX_VLM_DRAFT_MODEL"] = args.draft_model
     if args.draft_kind is not None:
